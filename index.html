@@ -1,8 +1,416 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#09090d"><title>GIDEON — Red Protocol</title><link rel="manifest" href="./manifest.json"><link rel="icon" href="./assets/icons/gideon-192.png"><link rel="stylesheet" href="./css/style.css"></head><body>
-<header><div class="brand">✺ <span><b>GIDEON</b><small>PERSONAL INTELLIGENCE SYSTEM</small></span></div><span class="online">● SYSTEM ONLINE</span><button id="settings">⚙</button></header>
-<main><section id="home" class="screen active"><p class="eyebrow" id="date">PERSONAL SYSTEM // READY</p><h1 id="greeting">Buenos días.</h1><p class="muted">Todos los sistemas están preparados.</p><div class="orb" id="orb"><canvas id="core"></canvas><small id="state">NEURAL CORE // IDLE</small></div><div class="actions"><button data-page="chat">⌁ Conversar</button><button data-page="tools">⌘ Herramientas</button><button data-page="system">◈ Sistema</button></div><article class="quote"><span>“</span><div><p id="q">La mejor manera de predecir el futuro es crearlo.</p><small id="author">— Peter Drucker</small></div><button id="next">↻</button></article></section>
-<section id="chat" class="screen"><p class="eyebrow">GIDEON // COMMUNICATION</p><h1>Conversaciones</h1><p class="muted">Un espacio para pensar, explorar y resolver.</p><div id="log" class="log"><p class="bot">GIDEON: Estoy aquí. Este prototipo todavía no está conectado a un motor de inteligencia artificial.</p></div><form id="form"><input id="message" placeholder="Escribí un mensaje..."><button>➤</button></form><small class="muted">MODO PROTOTIPO · RESPUESTAS DE DEMOSTRACIÓN</small></section>
-<section id="tools" class="screen"><p class="eyebrow">GIDEON // UTILITIES</p><h1>Herramientas</h1><div class="tiles"><article>◷ <span>Hora local<strong id="clock">--:--:--</strong></span></article><article>▦ <span>Fecha<strong id="full-date">Cargando...</strong></span></article><article>⌁ <span>Estado del núcleo<strong id="core-state">IDLE</strong></span></article><article>◉ <span>Conectividad<strong id="network">Comprobando...</strong></span></article></div></section>
-<section id="system" class="screen"><p class="eyebrow">GIDEON // DIAGNOSTICS</p><h1>Centro de sistema</h1><article class="panel"><p>Versión <b>0.1.0 · RED PROTOCOL</b></p><p>Interfaz <b>Web / PWA ready</b></p><p>Motor IA <b class="warn">No conectado</b></p><p>Estado <b class="ok">Operativo</b></p></article><p class="muted">Un asistente personal modular. Esta versión establece su identidad visual y sus primeras interacciones.</p></section>
-<section id="settings-page" class="screen"><p class="eyebrow">GIDEON // PREFERENCES</p><h1>Configuración</h1><article class="panel"><label>Animaciones del núcleo <input id="animation" type="checkbox" checked></label><label>Reducir movimiento <input id="reduce" type="checkbox"></label><button id="reset">Restablecer conversación</button></article><small class="muted">Los ajustes se guardan localmente.</small></section></main>
-<nav><button class="chosen" data-page="home">⌂<small>Inicio</small></button><button data-page="chat">⌁<small>Chat</small></button><button data-page="tools">▦<small>Tools</small></button><button data-page="system">◈<small>Sistema</small></button></nav><script src="./js/hologram.js"></script><script src="./js/app.js"></script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07070b">
+<title>GIDEON — Red Protocol</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./assets/icons/gideon-192.png">
+<style>
+/* =========================================================
+   1. TOKENS — editá acá colores, vidrio y movimiento
+   ========================================================= */
+:root{
+  --red:#ff2548; --red-soft:#ff7588; --gold:#ffd12e;
+  --bg:#07070b; --text:#f8f1f3; --muted:#a99da4; --line:rgba(255,255,255,.1);
+  --glass-fill:linear-gradient(135deg,rgba(255,255,255,.11),rgba(255,255,255,.03));
+  --glass-blur:blur(14px) saturate(140%);
+  --glass-edge:rgba(255,255,255,.14);
+  --glass-light:rgba(255,110,130,.22);
+  --radius:18px; --radius-sm:12px;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+
+/* =========================================================
+   2. BASE Y FONDO
+   ========================================================= */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--text);font-family:var(--sans);background:var(--bg);
+  padding:0 20px calc(104px + env(safe-area-inset-bottom));overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:radial-gradient(ellipse 60% 45% at 50% 38%,rgba(255,37,72,.2),transparent 70%),
+             radial-gradient(ellipse 40% 30% at 82% 100%,rgba(255,209,46,.07),transparent 70%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(ellipse 70% 55% at 50% 40%,#000,transparent 75%);
+  mask-image:radial-gradient(ellipse 70% 55% at 50% 40%,#000,transparent 75%)}
+main{max-width:850px;margin:auto}
+.mono,.eyebrow,.online,.muted-mono{font-family:var(--mono)}
+.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.eyebrow{margin:0 0 10px;font-size:10px;letter-spacing:.14em;color:var(--red-soft)}
+h1{margin:0;font-size:clamp(30px,5.4vw,46px);letter-spacing:-.045em;line-height:1.05}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* =========================================================
+   3. LIQUID GLASS — solo en header, nav, botones, tarjetas, paneles
+   ========================================================= */
+.glass{position:relative;isolation:isolate;overflow:hidden;background:var(--glass-fill);
+  border:1px solid var(--glass-edge);border-radius:var(--radius);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+/* luz especular que sigue al puntero (variables --mx/--my las setea el JS) */
+.glass::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(150px circle at var(--mx,50%) var(--my,0%),var(--glass-light),transparent 70%);
+  opacity:.75;transition:opacity .3s}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:var(--radius-sm);padding:10px 15px;
+  transition:transform .18s var(--ease),border-color .2s,background-color .2s}
+button:active{transform:scale(.95)}
+button.glass:hover{border-color:rgba(255,120,140,.45)}
+.btn-ico{width:44px;height:44px;padding:0;font-size:18px;display:grid;place-items:center}
+
+header{position:sticky;top:max(8px,env(safe-area-inset-top));z-index:5;max-width:850px;height:62px;margin:8px auto 0;
+  padding:0 12px 0 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  border-radius:calc(var(--radius) + 2px)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--gold);font-size:26px;line-height:1}
+.brand b{display:block;color:#fff;font-size:14px;letter-spacing:.22em}
+.brand small{display:block;margin-top:3px;color:var(--muted);font:8px var(--mono);letter-spacing:.1em}
+.online{font-size:9px;letter-spacing:.14em;color:#ff8797}
+.online i{display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:var(--red);
+  box-shadow:0 0 8px var(--red);animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+
+nav{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:6;
+  display:flex;gap:4px;padding:6px;border-radius:22px}
+nav button{width:66px;height:52px;border:0;background:transparent;display:grid;place-items:center;gap:1px;color:#9b8c95;font-size:17px}
+nav small{font-size:9px}
+nav .chosen{background:rgba(255,37,72,.2);color:#ff7588;box-shadow:inset 0 0 0 1px rgba(255,37,72,.35)}
+
+/* =========================================================
+   4. PANTALLAS Y TRANSICIONES
+   ========================================================= */
+.screen{display:none;padding:32px 0;min-height:72vh}
+.screen.active{display:block;animation:enter .5s var(--ease)}
+@keyframes enter{from{opacity:0;transform:translateY(10px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+
+/* Inicio */
+.orb{position:relative;height:min(46vh,400px);min-height:270px;max-width:570px;margin:6px auto 0;display:grid;place-items:center;
+  cursor:pointer;will-change:transform;transform:translate3d(0,0,0);background:none;border:0;padding:0;width:100%}
+.orb canvas{width:100%;height:100%;display:block}
+.orb small{position:absolute;bottom:3%;font:10px var(--mono);letter-spacing:.14em;color:var(--muted);transition:color .4s}
+.orb[data-state=thinking] small,.orb[data-state=speaking] small{color:var(--gold)}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.actions button{font-size:12px}
+.quote{display:flex;gap:12px;align-items:center;max-width:540px;margin:22px auto 0;padding:15px 12px 15px 18px}
+.quote>span{font:34px Georgia,serif;color:var(--red);line-height:.8}
+.quote div{flex:1;transition:opacity .35s}
+.quote div.fade{opacity:0}
+.quote p{margin:0 0 5px;font-size:13px;line-height:1.45}
+.quote small{font:10px var(--mono);color:var(--muted)}
+
+/* Chat */
+.log{height:45vh;overflow:auto;margin:22px 0 14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.log p{margin:0;padding:12px;border-radius:var(--radius-sm);font-size:13px;line-height:1.5;max-width:88%;animation:enter .35s var(--ease)}
+.log .bot{background:rgba(255,37,72,.12);border:1px solid rgba(255,37,72,.25)}
+.log .user{align-self:flex-end;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+form{display:flex;gap:8px;margin-bottom:12px}
+input:not([type=checkbox]){flex:1;min-width:0;padding:14px;border-radius:var(--radius-sm);color:#fff;font:inherit;
+  background:rgba(255,255,255,.06);border:1px solid var(--line)}
+input:not([type=checkbox]):focus{border-color:var(--red-soft);outline:none;box-shadow:0 0 0 3px rgba(255,37,72,.2)}
+form button{background:linear-gradient(135deg,#e0183f,#a80f2d);border:1px solid rgba(255,255,255,.2)}
+.demo-tag{font:10px var(--mono);letter-spacing:.1em;color:var(--gold)}
+
+/* Herramientas, sistema, configuración */
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:24px}
+.tiles article{display:flex;gap:13px;padding:16px;color:var(--gold);font-size:18px}
+.tiles span{display:grid;gap:6px;color:#fff;font-size:12px}
+.tiles strong{font:11px var(--mono);color:var(--muted)}
+.panel{margin:22px 0;padding:8px 16px}
+.panel p,.panel label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;padding:12px 0;
+  border-bottom:1px solid var(--line);font-size:13px}
+.panel :last-child{border-bottom:0}
+.warn{color:var(--gold)} .ok{color:#72e0ae}
+input[type=checkbox]{accent-color:var(--red);width:20px;height:20px}
+#reset{width:100%;margin:10px 0 6px}
+
+@media(max-width:500px){body{padding-left:14px;padding-right:14px}.tiles{grid-template-columns:1fr}nav button{width:58px}.online{font-size:8px}}
+
+/* =========================================================
+   5. MOVIMIENTO REDUCIDO (sistema o ajuste manual)
+   ========================================================= */
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.reduce *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     6. ESTRUCTURA
+     ========================================================= -->
+<header class="glass">
+  <div class="brand">✺ <span><b>GIDEON</b><small>PERSONAL INTELLIGENCE SYSTEM</small></span></div>
+  <span class="online"><i></i>SYSTEM ONLINE</span>
+  <button class="glass btn-ico" id="settings" aria-label="Configuración">⚙</button>
+</header>
+
+<main>
+  <section id="home" class="screen active">
+    <p class="eyebrow" id="date">PERSONAL SYSTEM // READY</p>
+    <h1 id="greeting">Buenos días.</h1>
+    <p class="muted">Todos los sistemas están preparados.</p>
+    <button class="orb" id="orb" data-state="idle" aria-label="Núcleo de Gideon: tocá para cambiar de estado">
+      <canvas id="core" aria-hidden="true"></canvas><small id="state">NEURAL CORE // IDLE</small>
+    </button>
+    <div class="actions">
+      <button class="glass" data-page="chat">⌁ Conversar</button>
+      <button class="glass" data-page="tools">⌘ Herramientas</button>
+      <button class="glass" data-page="system">◈ Sistema</button>
+    </div>
+    <article class="quote glass">
+      <span>“</span><div id="quote-box"><p id="q">La mejor manera de predecir el futuro es crearlo.</p><small id="author">— Peter Drucker</small></div>
+      <button class="btn-ico glass" id="next" aria-label="Otra frase">↻</button>
+    </article>
+  </section>
+
+  <section id="chat" class="screen">
+    <p class="eyebrow">GIDEON // COMMUNICATION</p><h1>Conversaciones</h1>
+    <p class="muted">Un espacio para pensar, explorar y resolver.</p>
+    <div id="log" class="log glass" aria-live="polite"><p class="bot">GIDEON: Estoy aquí. Este prototipo todavía no está conectado a un motor de inteligencia artificial.</p></div>
+    <form id="form"><input id="message" placeholder="Escribí un mensaje..." autocomplete="off"><button class="glass" aria-label="Enviar">➤</button></form>
+    <small class="demo-tag">MODO PROTOTIPO · RESPUESTAS DE DEMOSTRACIÓN</small>
+  </section>
+
+  <section id="tools" class="screen">
+    <p class="eyebrow">GIDEON // UTILITIES</p><h1>Herramientas</h1>
+    <div class="tiles">
+      <article class="glass">◷ <span>Hora local<strong id="clock">--:--:--</strong></span></article>
+      <article class="glass">▦ <span>Fecha<strong id="full-date">Cargando...</strong></span></article>
+      <article class="glass">⌁ <span>Estado del núcleo<strong id="core-state">IDLE</strong></span></article>
+      <article class="glass">◉ <span>Conectividad<strong id="network">Comprobando...</strong></span></article>
+    </div>
+  </section>
+
+  <section id="system" class="screen">
+    <p class="eyebrow">GIDEON // DIAGNOSTICS</p><h1>Centro de sistema</h1>
+    <article class="panel glass">
+      <p>Versión <b>0.2.0 · RED PROTOCOL</b></p><p>Interfaz <b>Web / PWA ready</b></p>
+      <p>Motor IA <b class="warn">No conectado</b></p><p>Estado <b class="ok">Operativo</b></p>
+    </article>
+    <p class="muted">Un asistente personal modular. Esta versión establece su identidad visual y sus primeras interacciones.</p>
+  </section>
+
+  <section id="settings-page" class="screen">
+    <p class="eyebrow">GIDEON // PREFERENCES</p><h1>Configuración</h1>
+    <article class="panel glass">
+      <label>Animaciones del núcleo <input id="animation" type="checkbox" checked></label>
+      <label>Reducir movimiento <input id="reduce" type="checkbox"></label>
+      <button class="glass" id="reset">Restablecer conversación</button>
+    </article>
+    <small class="muted">Los ajustes se guardan localmente.</small>
+  </section>
+</main>
+
+<nav class="glass" aria-label="Navegación principal">
+  <button class="chosen" data-page="home">⌂<small>Inicio</small></button>
+  <button data-page="chat">⌁<small>Chat</small></button>
+  <button data-page="tools">▦<small>Tools</small></button>
+  <button data-page="system">◈<small>Sistema</small></button>
+</nav>
+
+<script>
+/* =========================================================
+   7. UTILIDADES Y AJUSTES
+   ========================================================= */
+const $=s=>document.querySelector(s);
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const prefersReduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reduce=store.get('gdn-reduced')===null?prefersReduced:store.get('gdn-reduced')==='1';
+
+/* =========================================================
+   8. HOLOGRAMA — núcleo neuronal en canvas 2D (sin librerías)
+   Capas: resplandor > anillos > ondas > esfera neuronal > núcleo > barras de voz > partículas > escaneo
+   ========================================================= */
+const Holo=(()=>{
+  const cv=$('#core'),orb=$('#orb'),ctx=cv.getContext('2d');
+  /* Parámetros por estado: se interpolan suavemente al cambiar */
+  const STATES={
+    idle:     {spin:1,  pulse:.015,rip:0,wave:0,heat:0,  label:'NEURAL CORE // IDLE'},
+    listening:{spin:.6, pulse:.03, rip:1,wave:0,heat:.2, label:'LISTENING // AUDIO INPUT'},
+    thinking: {spin:3.2,pulse:.05, rip:0,wave:0,heat:1,  label:'PROCESSING // NEURAL ACTIVITY'},
+    speaking: {spin:1.6,pulse:.04, rip:0,wave:1,heat:.5, label:'VOICE OUTPUT // ACTIVE'}};
+  const num=o=>{const{label,...n}=o;return n};
+  let mode='idle',tgt=num(STATES.idle),cur={...tgt},W=0,H=0,on=true,raf=0,last=0,ang=0;
+
+  /* Esfera neuronal: puntos en espiral de Fibonacci + conexiones precalculadas */
+  const N=34,nodes=Array.from({length:N},(_,i)=>{const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*2.39996;return{x:Math.cos(a)*r,y,z:Math.sin(a)*r}});
+  const edges=[];for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const a=nodes[i],b=nodes[j];if(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)<.82)edges.push([i,j])}
+  const proj=nodes.map(()=>({x:0,y:0,z:0}));
+  /* Anillos: radio, velocidad (el signo define el sentido), aplastamiento, desfase, trazo */
+  const RINGS=[
+    {r:1.22,s:.5, q:.34,o:0,  d:[2,9],  c:'rgba(255,209,46,.5)',w:1},
+    {r:1.05,s:-.8,q:.55,o:1,  d:[40,14],c:'rgba(255,37,72,.55)',w:1.4},
+    {r:.9, s:1.2, q:.8, o:2,  d:[],     c:'rgba(255,49,91,.3)', w:1},
+    {r:1.38,s:-.3,q:.22,o:.5, d:[1,7],  c:'rgba(255,255,255,.18)',w:1},
+    {r:.78,s:1.6, q:1,  o:0,  d:[16,22],c:'rgba(255,209,46,.38)',w:1.2}];
+  const PARTS=Array.from({length:60},()=>({a:Math.random()*6.283,r:.45+Math.random()*.95,s:.6+Math.random()*1.3,v:.15+Math.random()*.5,t:Math.random()<.35}));
+
+  function resize(){
+    const r=orb.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+    W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);kick();
+  }
+
+  function frame(t){
+    const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
+    const k=1-Math.pow(.002,dt);for(const p in tgt)cur[p]+=(tgt[p]-cur[p])*k;
+    ang+=dt*.35*cur.spin;
+    const cx=W/2,cy=H/2,R=Math.min(W,H)*.31,heat=cur.heat;
+    ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
+
+    /* 1 · resplandor ambiental */
+    let g=ctx.createRadialGradient(cx,cy,0,cx,cy,R*2);
+    g.addColorStop(0,`rgba(255,${90+heat*80|0},60,${.2+heat*.12})`);g.addColorStop(1,'rgba(255,37,72,0)');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+
+    /* 2 · anillos con distinta velocidad y sentido */
+    RINGS.forEach(q=>{ctx.save();ctx.translate(cx,cy);ctx.rotate(ang*q.s+q.o);ctx.scale(1,q.q);
+      ctx.beginPath();ctx.arc(0,0,R*q.r,0,6.2832);ctx.setLineDash(q.d);ctx.lineDashOffset=-t*.015*q.s;
+      ctx.strokeStyle=q.c;ctx.lineWidth=q.w/Math.max(.5,q.q);ctx.stroke();ctx.restore()});
+    ctx.setLineDash([]);
+
+    /* 3 · ondas entrantes (Listening) */
+    if(cur.rip>.02)for(let i=0;i<3;i++){const ph=(t/1500+i/3)%1;
+      ctx.beginPath();ctx.arc(cx,cy,R*1.6*(1-ph),0,6.2832);ctx.strokeStyle=`rgba(255,209,46,${(1-ph)*.55*cur.rip})`;ctx.lineWidth=1.5;ctx.stroke()}
+
+    /* 4 · esfera neuronal con perspectiva */
+    const ca=Math.cos(ang*1.6),sa=Math.sin(ang*1.6),tilt=.45,ct=Math.cos(tilt),st=Math.sin(tilt);
+    nodes.forEach((n,i)=>{const x=n.x*ca+n.z*sa,z0=-n.x*sa+n.z*ca,y=n.y*ct-z0*st,z=n.y*st+z0*ct,s=1/(1-z*.28),p=proj[i];
+      p.x=cx+x*R*.78*s;p.y=cy+y*R*.78*s;p.z=z});
+    ctx.lineWidth=1;
+    edges.forEach(([a,b],i)=>{const A=proj[a],B=proj[b],d=(A.z+B.z+2)/4;
+      const flash=heat>.5&&Math.sin(t*.008+i*1.7)>.93?.7:0;
+      ctx.strokeStyle=`rgba(255,${70+d*120|0},${80-d*40|0},${.08+d*.28+flash})`;
+      ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke()});
+    proj.forEach(p=>{const d=(p.z+1)/2;ctx.fillStyle=d>.5?'rgba(255,215,90,.95)':'rgba(255,60,100,.6)';
+      ctx.beginPath();ctx.arc(p.x,p.y,1+d*2.2,0,6.2832);ctx.fill()});
+
+    /* 5 · núcleo pulsante */
+    const pr=R*(.3+Math.sin(t*.0022*(1+heat))*cur.pulse*2);
+    g=ctx.createRadialGradient(cx-pr*.2,cy-pr*.2,0,cx,cy,pr*1.4);
+    g.addColorStop(0,'rgba(255,248,216,.95)');g.addColorStop(.3,'rgba(255,211,75,.8)');g.addColorStop(.65,'rgba(255,113,59,.35)');g.addColorStop(1,'rgba(255,37,72,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,pr*1.4,0,6.2832);ctx.fill();
+
+    /* 6 · barras de voz (Speaking) */
+    if(cur.wave>.02){ctx.beginPath();for(let i=0;i<64;i++){const a=i/64*6.2832,l=cur.wave*(4+14*Math.abs(Math.sin(t*.008+i*.6)*Math.sin(i*.37+t*.003))),r0=R*1.12;
+      ctx.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);ctx.lineTo(cx+Math.cos(a)*(r0+l),cy+Math.sin(a)*(r0+l))}
+      ctx.strokeStyle='rgba(255,209,46,.8)';ctx.lineWidth=2;ctx.stroke()}
+
+    /* 7 · partículas orbitales (dos tandas = dos fillStyle) */
+    for(const gold of[false,true]){ctx.beginPath();
+      for(const p of PARTS){if(p.t!==gold)continue;const a=p.a+t*.0001*p.v*cur.spin*6,px=cx+Math.cos(a)*R*p.r,py=cy+Math.sin(a)*R*p.r*.62;ctx.moveTo(px+p.s,py);ctx.arc(px,py,p.s,0,6.2832)}
+      ctx.fillStyle=gold?'rgba(255,213,75,.85)':'rgba(255,69,109,.75)';ctx.fill()}
+
+    /* 8 · barrido de escaneo */
+    const sy=cy+Math.sin(t*.0009)*R*.95;g=ctx.createLinearGradient(cx-R*1.4,0,cx+R*1.4,0);
+    g.addColorStop(0,'rgba(255,209,46,0)');g.addColorStop(.5,'rgba(255,209,46,.35)');g.addColorStop(1,'rgba(255,209,46,0)');
+    ctx.fillStyle=g;ctx.fillRect(cx-R*1.4,sy,R*2.8,1.5);
+    ctx.globalCompositeOperation='source-over';
+  }
+
+  /* Bucle único: se pausa con la pestaña oculta o con movimiento reducido (dibuja un cuadro fijo) */
+  function loop(t){raf=0;if(!on||document.hidden)return;frame(t);if(!reduce)raf=requestAnimationFrame(loop)}
+  function kick(){
+    if(!on||!W)return;
+    if(reduce){Object.assign(cur,tgt);cancelAnimationFrame(raf);raf=0;last=0;frame(2500);return}
+    if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}
+  }
+  addEventListener('visibilitychange',kick);
+  if('ResizeObserver'in window)new ResizeObserver(resize).observe(orb);else addEventListener('resize',resize);
+
+  return{
+    setState(s){mode=s;tgt=num(STATES[s]);orb.dataset.state=s;
+      $('#state').textContent=STATES[s].label;$('#core-state').textContent=s.toUpperCase();kick()},
+    enable(v){on=v;if(v)kick();else{cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,W,H)}},
+    refresh:kick,
+    get mode(){return mode}};
+})();
+
+/* =========================================================
+   9. NAVEGACIÓN
+   ========================================================= */
+const pages=['home','chat','tools','system','settings-page'];
+function nav(p){
+  pages.forEach(x=>$('#'+x).classList.toggle('active',x===p));
+  document.querySelectorAll('nav [data-page]').forEach(b=>b.classList.toggle('chosen',b.dataset.page===p));
+  scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>nav(b.dataset.page));
+$('#settings').onclick=()=>nav('settings-page');
+
+/* =========================================================
+   10. RELOJ, SALUDO Y FRASES ROTATIVAS
+   ========================================================= */
+const quotes=[
+  ['La mejor manera de predecir el futuro es crearlo.','Peter Drucker'],
+  ['I can do this all day.','Steve Rogers · Captain America'],
+  ['Sometimes you gotta run before you can walk.','Tony Stark · Iron Man'],
+  ['La imaginación es más importante que el conocimiento.','Albert Einstein']];
+let qi=0,qTimer;
+function nextQuote(){
+  const box=$('#quote-box');box.classList.add('fade');
+  setTimeout(()=>{qi=(qi+1)%quotes.length;$('#q').textContent=quotes[qi][0];$('#author').textContent='— '+quotes[qi][1];box.classList.remove('fade')},reduce?0:350);
+  clearInterval(qTimer);qTimer=setInterval(nextQuote,14000);
+}
+$('#next').onclick=nextQuote;qTimer=setInterval(nextQuote,14000);
+
+function tick(){
+  const d=new Date(),h=d.getHours();
+  $('#greeting').textContent=h<12?'Buenos días.':h<19?'Buenas tardes.':'Buenas noches.';
+  $('#date').textContent=d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'}).toUpperCase()+' // PERSONAL SYSTEM';
+  $('#clock').textContent=d.toLocaleTimeString('es-AR');
+  $('#full-date').textContent=d.toLocaleDateString('es-AR',{dateStyle:'full'});
+  $('#network').textContent=navigator.onLine?'Conectado':'Sin conexión';
+}
+tick();setInterval(()=>{if(!document.hidden)tick()},1000);
+
+/* =========================================================
+   11. CHAT (DEMOSTRACIÓN — sin IA real conectada)
+   ========================================================= */
+let stateTimer;
+const holoLater=(s,ms)=>{clearTimeout(stateTimer);stateTimer=setTimeout(()=>Holo.setState(s),ms)};
+function add(text,who){const p=document.createElement('p');p.className=who;p.textContent=(who==='bot'?'GIDEON: ':'ELÍAS: ')+text;
+  $('#log').append(p);$('#log').scrollTop=$('#log').scrollHeight}
+$('#form').onsubmit=e=>{
+  e.preventDefault();const v=$('#message').value.trim();if(!v)return;
+  add(v,'user');$('#message').value='';Holo.setState('thinking');
+  setTimeout(()=>{add('Recibí tu mensaje. La conexión con un modelo de IA todavía no está habilitada en este prototipo.','bot');
+    Holo.setState('speaking');holoLater('idle',1700)},700);
+};
+$('#reset').onclick=()=>{$('#log').innerHTML='<p class="bot">GIDEON: Conversación de prueba restablecida.</p>'};
+
+/* Tocar el núcleo recorre los estados: idle → listening → thinking → speaking → idle */
+$('#orb').onclick=()=>{
+  const n={idle:'listening',listening:'thinking',thinking:'speaking',speaking:'idle'}[Holo.mode];
+  Holo.setState(n);if(n==='speaking')holoLater('idle',2200);else clearTimeout(stateTimer);
+};
+
+/* =========================================================
+   12. AJUSTES
+   ========================================================= */
+function applyMotion(){document.documentElement.classList.toggle('reduce',reduce);Holo.refresh()}
+$('#animation').onchange=e=>{Holo.enable(e.target.checked);store.set('gdn-animation',e.target.checked?'1':'0')};
+$('#reduce').onchange=e=>{reduce=e.target.checked;store.set('gdn-reduced',reduce?'1':'0');applyMotion()};
+if(store.get('gdn-animation')==='0'){$('#animation').checked=false;Holo.enable(false)}
+$('#reduce').checked=reduce;applyMotion();
+
+/* =========================================================
+   13. LUZ DE VIDRIO Y PARALLAX (un solo listener, limitado a 1 por cuadro)
+   ========================================================= */
+let pe,pending=false;
+addEventListener('pointermove',e=>{pe=e;if(pending||reduce)return;pending=true;
+  requestAnimationFrame(()=>{pending=false;
+    const g=pe.target.closest&&pe.target.closest('.glass');
+    if(g){const r=g.getBoundingClientRect();g.style.setProperty('--mx',(pe.clientX-r.left)+'px');g.style.setProperty('--my',(pe.clientY-r.top)+'px')}
+    $('#orb').style.transform=`translate3d(${(pe.clientX/innerWidth-.5)*-10}px,${(pe.clientY/innerHeight-.5)*-8}px,0)`})},{passive:true});
+
+/* =========================================================
+   14. SERVICE WORKER (archivo aparte: necesario para PWA/APK)
+   ========================================================= */
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))
+  addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+</script>
+</body>
+</html>
