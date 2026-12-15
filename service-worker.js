@@ -1,6 +1,6 @@
 /* Gideon AI — Service Worker mínimo.
-   Subí CACHE a v3, v4... cada vez que publiques cambios. */
-const CACHE = 'gideon-v2';
+   Es "red primero": los cambios llegan solos; subí CACHE (v4, v5...) solo para limpiar cachés viejos. */
+const CACHE = 'gideon-v3';
 const CORE = ['./', './index.html', './manifest.json', './assets/icons/gideon-192.png'];
 
 self.addEventListener('install', e => {
@@ -19,8 +19,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
   e.respondWith(fetch(e.request).then(res => {
-    const copy = res.clone();
-    caches.open(CACHE).then(c => c.put(e.request, copy));
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return res;
   }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html'))));
 });
